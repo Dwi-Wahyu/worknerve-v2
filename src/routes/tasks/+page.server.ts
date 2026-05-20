@@ -41,6 +41,31 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
+	update: async ({ request, locals }) => {
+		if (!locals.user) return fail(401);
+
+		const formData = await request.formData();
+		const id = formData.get('id') as string;
+		const title = formData.get('title') as string;
+		const description = formData.get('description') as string;
+		const priority = parseInt(formData.get('priority') as string) || 1;
+
+		if (!id || !title) {
+			return fail(400, { message: 'ID and Title are required' });
+		}
+
+		await db.update(task)
+			.set({
+				title,
+				description,
+				priority,
+				updatedAt: new Date()
+			})
+			.where(eq(task.id, id));
+
+		return { success: true };
+	},
+
 	updateStatus: async ({ request, locals }) => {
 		if (!locals.user) return fail(401);
 

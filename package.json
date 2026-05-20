@@ -43,6 +43,10 @@
 		"vite": "^8.0.7"
 	},
 	"dependencies": {
+		"@tiptap/core": "^3.23.5",
+		"@tiptap/extension-bubble-menu": "^3.23.5",
+		"@tiptap/pm": "^3.23.5",
+		"@tiptap/starter-kit": "^3.23.5",
 		"@types/marked": "^6.0.0",
 		"better-sqlite3": "^12.8.0",
 		"lucide-svelte": "^1.0.1",

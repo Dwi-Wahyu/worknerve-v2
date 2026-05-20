@@ -58,6 +58,35 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
+	update: async ({ request, locals }) => {
+		if (!locals.user) return fail(401);
+
+		const formData = await request.formData();
+		const id = formData.get('id') as string;
+		const name = formData.get('name') as string;
+		const description = formData.get('description') as string;
+		const serverId = formData.get('serverId') as string || null;
+		const publicUrl = formData.get('publicUrl') as string;
+		const port = parseInt(formData.get('port') as string) || null;
+
+		if (!id || !name) {
+			return fail(400, { message: 'ID and Name are required' });
+		}
+
+		await db.update(application)
+			.set({
+				serverId,
+				name,
+				description,
+				publicUrl,
+				port,
+				updatedAt: new Date()
+			})
+			.where(and(eq(application.id, id), eq(application.userId, locals.user.id)));
+
+		return { success: true };
+	},
+
 	delete: async ({ request, locals }) => {
 		if (!locals.user) return fail(401);
 

@@ -1,6 +1,6 @@
 import { db } from '$lib/server/db';
 import { credential, server, application, user } from '$lib/server/db/schema';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, and } from 'drizzle-orm';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -94,6 +94,35 @@ export const actions: Actions = {
 			value,
 			description
 		});
+
+		return { success: true };
+	},
+
+	update: async ({ request, locals }) => {
+		if (!locals.user) return fail(401);
+
+		const formData = await request.formData();
+		const id = formData.get('id') as string;
+		const key = formData.get('key') as string;
+		const value = formData.get('value') as string;
+		const serverId = formData.get('serverId') as string || null;
+		const applicationId = formData.get('applicationId') as string || null;
+		const description = formData.get('description') as string;
+
+		if (!id || !key || !value) {
+			return fail(400, { message: 'ID, Key and value are required' });
+		}
+
+		await db.update(credential)
+			.set({
+				serverId,
+				applicationId,
+				key,
+				value,
+				description,
+				updatedAt: new Date()
+			})
+			.where(and(eq(credential.id, id), eq(credential.userId, locals.user.id)));
 
 		return { success: true };
 	},

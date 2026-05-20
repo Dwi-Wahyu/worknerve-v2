@@ -1,6 +1,17 @@
 <script lang="ts">
 	import { useSession, signOut } from '$lib/auth-client';
-	import { Server, AppWindow, ClipboardList, BookOpen, Lock, Settings, Plus, ExternalLink } from 'lucide-svelte';
+	import {
+		Server,
+		AppWindow,
+		ClipboardList,
+		BookOpen,
+		Lock,
+		Settings,
+		Plus,
+		ExternalLink,
+		Clock
+	} from 'lucide-svelte';
+	import Pomodoro from '$lib/Pomodoro.svelte';
 
 	let { data } = $props();
 	const session = useSession();
@@ -21,55 +32,66 @@
 </script>
 
 {#if $session.data}
-	<div class="min-h-screen bg-[#0a0a0a] text-white p-6 md:p-10 font-sans">
-		<header class="mb-10 flex justify-between items-center">
+	<div class="min-h-screen bg-background p-6 font-sans text-white md:p-10">
+		<header class="mb-10 flex items-center justify-between">
 			<div>
 				<h1 class="text-3xl font-bold tracking-tight">Worknerve</h1>
-				<p class="text-gray-400 mt-1">Welcome back, {$session.data.user.name}</p>
+				<p class="mt-1 text-gray-400">Welcome back, {$session.data.user.name}</p>
 			</div>
 			<div class="flex gap-4">
-				<button class="bg-[#1a1a1a] p-2 rounded-lg border border-[#333] hover:bg-[#222] transition">
+				<a
+					href="/settings"
+					class="rounded-lg border border-[#333] bg-[#1a1a1a] p-2 transition hover:bg-[#222]"
+				>
 					<Settings size={20} />
-				</button>
-				<button 
+				</a>
+				<button
 					onclick={() => signOut()}
-					class="bg-white text-black px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition">
+					class="rounded-lg bg-white px-4 py-2 font-medium text-black transition hover:bg-gray-200"
+				>
 					Sign Out
 				</button>
 			</div>
 		</header>
 
-		<main class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 auto-rows-min gap-6">
+		<main class="grid auto-rows-min grid-cols-1 gap-6 md:grid-cols-4 lg:grid-cols-6">
 			<!-- Tasks Widget (Large) -->
-			<section class="md:col-span-3 lg:col-span-4 bg-[#111] border border-[#222] rounded-3xl p-6 flex flex-col">
-				<div class="flex justify-between items-center mb-6">
+			<section
+				class="flex flex-col rounded-3xl border border-[#222] bg-[#111] p-6 md:col-span-3 lg:col-span-4"
+			>
+				<div class="mb-6 flex items-center justify-between">
 					<div class="flex items-center gap-3">
-						<div class="bg-blue-500/10 p-2 rounded-xl text-blue-500">
+						<div class="rounded-xl bg-blue-500/10 p-2 text-blue-500">
 							<ClipboardList size={24} />
 						</div>
 						<h2 class="text-xl font-bold">Tasks</h2>
 					</div>
 					<div class="flex gap-3">
-						<a href="/tasks" class="text-sm text-blue-500 hover:underline">View All</a>
-						<button class="bg-blue-500 text-white p-1 rounded-lg hover:bg-blue-600 transition">
-							<Plus size={16} />
-						</button>
+						<a
+							href="/tasks"
+							class="rounded-xl border border-[#333] bg-[#222] px-4 py-2 text-sm font-medium transition group-hover:bg-[#333]"
+							>View All</a
+						>
 					</div>
 				</div>
-				
+
 				{#if data.tasks.length > 0}
 					<div class="space-y-4">
 						{#each data.tasks as task}
-							<div class="bg-[#1a1a1a] p-4 rounded-2xl border border-[#222] flex justify-between items-center">
+							<div
+								class="flex items-center justify-between rounded-2xl border border-[#222] bg-[#1a1a1a] p-4"
+							>
 								<div>
 									<h3 class="font-medium text-gray-200">{task.title}</h3>
 									{#if task.description}
-										<p class="text-sm text-gray-500 mt-1">{task.description}</p>
+										<p class="mt-1 text-sm text-gray-500">{task.description}</p>
 									{/if}
 								</div>
 								<div class="flex items-center gap-3">
 									<span class="text-xs text-gray-500">{task.status}</span>
-									<span class="text-xs px-2 py-1 rounded-full border {priorityColors[task.priority]}">
+									<span
+										class="rounded-full border px-2 py-1 text-xs {priorityColors[task.priority]}"
+									>
 										{priorityLabels[task.priority]}
 									</span>
 								</div>
@@ -77,32 +99,50 @@
 						{/each}
 					</div>
 				{:else}
-					<div class="flex-1 flex flex-col items-center justify-center text-center py-10 opacity-50">
+					<div
+						class="flex flex-1 flex-col items-center justify-center py-10 text-center opacity-50"
+					>
 						<ClipboardList size={48} class="mb-4" />
 						<p>No tasks found. Start by creating one!</p>
 					</div>
 				{/if}
 			</section>
 
+			<!-- Pomodoro Widget (Featured) -->
+			<section
+				class="relative flex flex-col overflow-hidden rounded-3xl border border-[#222] bg-[#111] p-8 md:col-span-3 lg:col-span-2"
+			>
+				<Pomodoro />
+			</section>
+
 			<!-- Servers Widget -->
-			<a href="/servers" class="md:col-span-1 lg:col-span-2 bg-[#111] border border-[#222] rounded-3xl p-6 hover:border-emerald-500/50 transition group">
-				<div class="flex justify-between items-center mb-6">
+			<a
+				href="/servers"
+				class="group rounded-3xl border border-[#222] bg-[#111] p-6 transition hover:border-emerald-500/50 md:col-span-1 lg:col-span-2"
+			>
+				<div class="mb-6 flex items-center justify-between">
 					<div class="flex items-center gap-3">
-						<div class="bg-emerald-500/10 p-2 rounded-xl text-emerald-500 group-hover:scale-110 transition">
+						<div
+							class="rounded-xl bg-emerald-500/10 p-2 text-emerald-500 transition group-hover:scale-110"
+						>
 							<Server size={24} />
 						</div>
 						<h2 class="text-xl font-bold">Servers</h2>
 					</div>
-					<Plus size={16} class="text-gray-600 group-hover:text-emerald-500 transition" />
+					<Plus size={16} class="text-gray-600 transition group-hover:text-emerald-500" />
 				</div>
-				<div class="text-4xl font-bold mb-1">{data.servers.length}</div>
-				<p class="text-gray-500 text-sm">Managed instances</p>
-				
+				<div class="mb-1 text-4xl font-bold">{data.servers.length}</div>
+				<p class="text-sm text-gray-500">Managed instances</p>
+
 				<div class="mt-8 space-y-2">
 					{#each data.servers.slice(0, 2) as srv}
-						<div class="flex justify-between items-center text-sm bg-[#1a1a1a] p-3 rounded-xl border border-[#222]">
+						<div
+							class="flex items-center justify-between rounded-xl border border-[#222] bg-[#1a1a1a] p-3 text-sm"
+						>
 							<span class="truncate">{srv.name}</span>
-							<span class="w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+							<span
+								class="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"
+							></span>
 						</div>
 					{:else}
 						<p class="text-sm text-gray-600 text-center py-4">No servers connected</p>
@@ -111,25 +151,32 @@
 			</a>
 
 			<!-- Apps Widget -->
-			<a href="/applications" class="md:col-span-2 lg:col-span-2 bg-[#111] border border-[#222] rounded-3xl p-6 hover:border-purple-500/50 transition group">
-				<div class="flex justify-between items-center mb-6">
+			<a
+				href="/applications"
+				class="group rounded-3xl border border-[#222] bg-[#111] p-6 transition hover:border-purple-500/50 md:col-span-2 lg:col-span-2"
+			>
+				<div class="mb-6 flex items-center justify-between">
 					<div class="flex items-center gap-3">
-						<div class="bg-purple-500/10 p-2 rounded-xl text-purple-500 group-hover:scale-110 transition">
+						<div
+							class="rounded-xl bg-purple-500/10 p-2 text-purple-500 transition group-hover:scale-110"
+						>
 							<AppWindow size={24} />
 						</div>
 						<h2 class="text-xl font-bold">Apps</h2>
 					</div>
-					<Plus size={16} class="text-gray-600 group-hover:text-purple-500 transition" />
+					<Plus size={16} class="text-gray-600 transition group-hover:text-purple-500" />
 				</div>
-				<div class="flex items-baseline gap-2 mb-6">
+				<div class="mb-6 flex items-baseline gap-2">
 					<span class="text-4xl font-bold">{data.applications.length}</span>
-					<span class="text-gray-500 text-sm">Active Apps</span>
+					<span class="text-sm text-gray-500">Active Apps</span>
 				</div>
-				
+
 				<div class="space-y-3">
 					{#each data.applications.slice(0, 2) as app}
-						<div class="flex items-center gap-3 bg-[#1a1a1a] p-3 rounded-xl border border-[#222]">
-							<div class="w-8 h-8 rounded-lg bg-[#222] flex items-center justify-center overflow-hidden">
+						<div class="flex items-center gap-3 rounded-xl border border-[#222] bg-[#1a1a1a] p-3">
+							<div
+								class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#222]"
+							>
 								<AppWindow size={16} />
 							</div>
 							<div class="flex-1 truncate">
@@ -143,33 +190,47 @@
 			</a>
 
 			<!-- Credentials (PIN Protected) -->
-			<a href="/credentials" class="md:col-span-2 lg:col-span-2 bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] border border-[#222] rounded-3xl p-6 flex flex-col items-center justify-center text-center group cursor-pointer hover:border-blue-500 transition">
-				<div class="bg-blue-500/10 p-4 rounded-full text-blue-500 mb-4 group-hover:scale-110 transition">
+			<a
+				href="/credentials"
+				class="group flex cursor-pointer flex-col items-center justify-center rounded-3xl border border-[#222] bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] p-6 text-center transition hover:border-blue-500 md:col-span-2 lg:col-span-2"
+			>
+				<div
+					class="mb-4 rounded-full bg-blue-500/10 p-4 text-blue-500 transition group-hover:scale-110"
+				>
 					<Lock size={32} />
 				</div>
-				<h2 class="text-xl font-bold mb-2">Credential Vault</h2>
-				<p class="text-gray-500 text-sm px-4">Secure access to your secrets and environment variables.</p>
-				<div class="mt-6 text-sm font-medium bg-[#222] px-4 py-2 rounded-xl border border-[#333] group-hover:bg-[#333] transition">
+				<h2 class="mb-2 text-xl font-bold">Credential Vault</h2>
+				<p class="px-4 text-sm text-gray-500">
+					Secure access to your secrets and environment variables.
+				</p>
+				<div
+					class="mt-6 rounded-xl border border-[#333] bg-[#222] px-4 py-2 text-sm font-medium transition group-hover:bg-[#333]"
+				>
 					Unlock Vault
 				</div>
 			</a>
 
 			<!-- Notes Widget -->
-			<a href="/notes" class="md:col-span-2 lg:col-span-2 bg-[#111] border border-[#222] rounded-3xl p-6 flex flex-col hover:border-orange-500/50 transition group">
-				<div class="flex justify-between items-center mb-6">
+			<a
+				href="/notes"
+				class="group flex flex-col rounded-3xl border border-[#222] bg-[#111] p-6 transition hover:border-orange-500/50 md:col-span-2 lg:col-span-2"
+			>
+				<div class="mb-6 flex items-center justify-between">
 					<div class="flex items-center gap-3">
-						<div class="bg-orange-500/10 p-2 rounded-xl text-orange-500 group-hover:scale-110 transition">
+						<div
+							class="rounded-xl bg-orange-500/10 p-2 text-orange-500 transition group-hover:scale-110"
+						>
 							<BookOpen size={24} />
 						</div>
 						<h2 class="text-xl font-bold">Notes</h2>
 					</div>
-					<Plus size={16} class="text-gray-600 group-hover:text-orange-500 transition" />
+					<Plus size={16} class="text-gray-600 transition group-hover:text-orange-500" />
 				</div>
-				
-				<div class="space-y-4 flex-1">
+
+				<div class="flex-1 space-y-4">
 					{#each data.notes.slice(0, 2) as note}
-						<div class="border-l-2 border-orange-500/30 pl-4 py-1">
-							<h4 class="text-sm font-medium truncate">{note.title}</h4>
+						<div class="border-l-2 border-orange-500/30 py-1 pl-4">
+							<h4 class="truncate text-sm font-medium">{note.title}</h4>
 							<p class="text-xs text-gray-500">{new Date(note.createdAt).toLocaleDateString()}</p>
 						</div>
 					{:else}
@@ -182,16 +243,24 @@
 		</main>
 	</div>
 {:else}
-	<div class="min-h-screen bg-[#0a0a0a] text-white flex flex-col items-center justify-center p-6 text-center">
-		<h1 class="text-5xl font-extrabold tracking-tighter mb-4">Worknerve</h1>
-		<p class="text-gray-400 text-xl max-w-lg mb-10">
+	<div
+		class="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0a] p-6 text-center text-white"
+	>
+		<h1 class="mb-4 text-5xl font-extrabold tracking-tighter">Worknerve</h1>
+		<p class="mb-10 max-w-lg text-xl text-gray-400">
 			Centralized infrastructure, security, and workflow management for modern developers.
 		</p>
 		<div class="flex gap-4">
-			<a href="/login" class="bg-white text-black px-8 py-3 rounded-full font-bold hover:bg-gray-200 transition">
+			<a
+				href="/login"
+				class="rounded-full bg-white px-8 py-3 font-bold text-black transition hover:bg-gray-200"
+			>
 				Get Started
 			</a>
-			<a href="https://github.com" class="bg-[#111] border border-[#222] text-white px-8 py-3 rounded-full font-bold hover:bg-[#222] transition">
+			<a
+				href="https://github.com"
+				class="rounded-full border border-[#222] bg-[#111] px-8 py-3 font-bold text-white transition hover:bg-[#222]"
+			>
 				Documentation
 			</a>
 		</div>

@@ -5,17 +5,17 @@
 	let { data, form } = $props();
 </script>
 
-<div class="min-h-screen bg-[#0a0a0a] text-white p-6 md:p-10">
+<div class="min-h-screen bg-background p-6 text-white md:p-10">
 	<header class="mb-10 flex items-center gap-4">
-		<a href="/" class="bg-[#1a1a1a] p-2 rounded-lg border border-[#333] hover:bg-[#222] transition">
+		<a href="/" class="rounded-lg border border-[#333] bg-[#1a1a1a] p-2 transition hover:bg-[#222]">
 			<ChevronLeft size={20} />
 		</a>
 		<h1 class="text-3xl font-bold tracking-tight">Settings</h1>
 	</header>
 
 	<div class="max-w-2xl space-y-8">
-		<section class="bg-[#111] border border-[#222] rounded-3xl p-8">
-			<div class="flex items-center gap-4 mb-6">
+		<section class="rounded-3xl border border-[#222] bg-[#111] p-8">
+			<div class="mb-6 flex items-center gap-4">
 				<div class={data.hasPin ? 'text-emerald-500' : 'text-orange-500'}>
 					{#if data.hasPin}
 						<ShieldCheck size={32} />
@@ -25,22 +25,24 @@
 				</div>
 				<div>
 					<h2 class="text-xl font-bold">Credential PIN</h2>
-					<p class="text-gray-500 text-sm">
-						{data.hasPin 
-							? 'Your PIN is set. You can change it below.' 
+					<p class="text-sm text-gray-500">
+						{data.hasPin
+							? 'Your PIN is set. You can change it below.'
 							: 'Set a PIN to secure your sensitive credentials.'}
 					</p>
 				</div>
 			</div>
 
 			{#if form?.message}
-				<div class="bg-red-500/10 border border-red-500/20 text-red-500 p-4 rounded-xl text-sm mb-6">
+				<div
+					class="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-500"
+				>
 					{form.message}
 				</div>
 			{/if}
 
 			<form method="POST" action="?/setPin" use:enhance class="space-y-4">
-				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+				<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 					<div class="space-y-2">
 						<label for="pin" class="text-sm font-medium text-gray-400">New PIN</label>
 						<input
@@ -50,7 +52,7 @@
 							inputmode="numeric"
 							pattern="[0-9]*"
 							placeholder="••••"
-							class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
+							class="w-full rounded-2xl border border-[#222] bg-[#1a1a1a] px-4 py-3 transition focus:border-blue-500 focus:outline-none"
 						/>
 					</div>
 					<div class="space-y-2">
@@ -62,28 +64,28 @@
 							inputmode="numeric"
 							pattern="[0-9]*"
 							placeholder="••••"
-							class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
+							class="w-full rounded-2xl border border-[#222] bg-[#1a1a1a] px-4 py-3 transition focus:border-blue-500 focus:outline-none"
 						/>
 					</div>
 				</div>
-				<button 
+				<button
 					type="submit"
-					class="bg-white text-black font-bold py-3 px-8 rounded-2xl hover:bg-gray-200 transition mt-4"
+					class="mt-4 rounded-2xl bg-white px-8 py-3 font-bold text-black transition hover:bg-gray-200"
 				>
 					{data.hasPin ? 'Update PIN' : 'Set PIN'}
 				</button>
 			</form>
 		</section>
 
-		<section class="bg-[#111] border border-[#222] rounded-3xl p-8 opacity-50 cursor-not-allowed">
-			<h2 class="text-xl font-bold mb-4">Security Preferences</h2>
+		<section class="cursor-not-allowed rounded-3xl border border-[#222] bg-[#111] p-8 opacity-50">
+			<h2 class="mb-4 text-xl font-bold">Security Preferences</h2>
 			<div class="flex items-center justify-between">
 				<div>
 					<p class="font-medium">Auto-lock Vault</p>
 					<p class="text-xs text-gray-500">Lock credentials after 15 minutes of inactivity</p>
 				</div>
-				<div class="w-12 h-6 bg-[#333] rounded-full relative">
-					<div class="absolute left-1 top-1 w-4 h-4 bg-gray-500 rounded-full"></div>
+				<div class="relative h-6 w-12 rounded-full bg-[#333]">
+					<div class="absolute top-1 left-1 h-4 w-4 rounded-full bg-gray-500"></div>
 				</div>
 			</div>
 		</section>

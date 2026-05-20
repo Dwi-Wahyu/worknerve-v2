@@ -1,11 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { ChevronLeft, Plus, Trash2, Lock, Unlock, Eye, EyeOff, Server, AppWindow, Copy, Check } from 'lucide-svelte';
+	import { ChevronLeft, Plus, Trash2, Lock, Unlock, Eye, EyeOff, Server, AppWindow, Copy, Check, Pencil } from 'lucide-svelte';
+	import AlertDialog from '$lib/AlertDialog.svelte';
 
 	let { data, form } = $props();
 	let showCreateModal = $state(false);
 	let showUnlockModal = $state(!data.isUnlocked);
+	let editingCred = $state<any>(null);
 	let copiedId = $state('');
+	
+	let credToDelete = $state<string | null>(null);
+	let showDeleteConfirm = $state(false);
+	let deleteForm: HTMLFormElement;
 
 	$effect(() => {
 		showUnlockModal = !data.isUnlocked;
@@ -15,6 +21,19 @@
 		await navigator.clipboard.writeText(text);
 		copiedId = id;
 		setTimeout(() => copiedId = '', 2000);
+	}
+
+	function openEditModal(cred: any) {
+		editingCred = { ...cred };
+	}
+
+	function closeEditModal() {
+		editingCred = null;
+	}
+
+	function confirmDelete(id: string) {
+		credToDelete = id;
+		showDeleteConfirm = true;
 	}
 </script>
 
@@ -65,7 +84,7 @@
 	{/if}
 
 	<div class="grid grid-cols-1 gap-4 mt-8">
-		{#each data.credentials as cred}
+		{#each data.credentials as cred (cred.id)}
 			<div class="bg-[#111] border border-[#222] p-6 rounded-3xl group flex flex-col md:flex-row md:items-center justify-between gap-6">
 				<div class="flex items-center gap-4 flex-1">
 					<div class="bg-blue-500/10 p-3 rounded-2xl text-blue-500">
@@ -106,12 +125,18 @@
 					</div>
 				</div>
 				<div class="flex items-center gap-4 pt-4 md:pt-0 border-t md:border-t-0 border-[#222]">
-					<form method="POST" action="?/delete" use:enhance>
-						<input type="hidden" name="id" value={cred.id} />
-						<button class="text-gray-600 hover:text-red-500 transition opacity-0 group-hover:opacity-100 p-2">
-							<Trash2 size={20} />
+					{#if data.isUnlocked}
+						<button 
+							onclick={() => openEditModal(cred)}
+							class="text-gray-600 hover:text-blue-500 transition opacity-0 group-hover:opacity-100 p-2">
+							<Pencil size={20} />
 						</button>
-					</form>
+					{/if}
+					<button 
+						onclick={() => confirmDelete(cred.id)}
+						class="text-gray-600 hover:text-red-500 transition opacity-0 group-hover:opacity-100 p-2">
+						<Trash2 size={20} />
+					</button>
 				</div>
 			</div>
 		{:else}
@@ -124,9 +149,21 @@
 	</div>
 </div>
 
+<!-- Hidden delete form -->
+<form method="POST" action="?/delete" use:enhance bind:this={deleteForm} class="hidden">
+	<input type="hidden" name="id" value={credToDelete} />
+</form>
+
+<AlertDialog 
+	bind:show={showDeleteConfirm} 
+	title="Delete Credential?"
+	description="This will permanently remove the credential from your vault."
+	onConfirm={() => deleteForm.requestSubmit()}
+/>
+
 {#if showUnlockModal && !data.isUnlocked}
 	<div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 z-50">
-		<div class="bg-[#111] border border-[#222] w-full max-w-sm rounded-3xl p-8 shadow-2xl">
+		<div class="bg-[#111] border border-[#222] w-full max-sm rounded-3xl p-8 shadow-2xl">
 			<div class="text-center mb-6">
 				<div class="inline-flex bg-blue-500/10 p-3 rounded-2xl text-blue-500 mb-4">
 					<Unlock size={32} />
@@ -225,7 +262,7 @@
 								class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
 							>
 								<option value="">None</option>
-								{#each data.servers as srv}
+								{#each data.servers as srv (srv.id)}
 									<option value={srv.id}>{srv.name}</option>
 								{/each}
 							</select>
@@ -238,7 +275,7 @@
 								class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
 							>
 								<option value="">None</option>
-								{#each data.applications as app}
+								{#each data.applications as app (app.id)}
 									<option value={app.id}>{app.name}</option>
 								{/each}
 							</select>
@@ -258,6 +295,94 @@
 						class="flex-1 bg-white text-black font-bold py-3 rounded-2xl hover:bg-gray-200 transition"
 					>
 						Add Credential
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+{/if}
+
+{#if editingCred}
+	<div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+		<div class="bg-[#111] border border-[#222] w-full max-w-lg rounded-3xl p-8 shadow-2xl">
+			<h2 class="text-2xl font-bold mb-6">Edit Credential</h2>
+			<form method="POST" action="?/update" use:enhance={() => {
+				return async ({ result, update }) => {
+					await update();
+					if (result.type === 'success') {
+						editingCred = null;
+					}
+				};
+			}}>
+				<input type="hidden" name="id" value={editingCred.id} />
+				<div class="space-y-4">
+					<div class="space-y-2">
+						<label for="edit-key" class="text-sm font-medium text-gray-400">Key / Name</label>
+						<input
+							id="edit-key"
+							name="key"
+							type="text"
+							required
+							bind:value={editingCred.key}
+							class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
+						/>
+					</div>
+					<div class="space-y-2">
+						<label for="edit-value" class="text-sm font-medium text-gray-400">Value (Secret)</label>
+						<input
+							id="edit-value"
+							name="value"
+							type="password"
+							required
+							bind:value={editingCred.value}
+							placeholder="Keep current or enter new"
+							class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
+						/>
+					</div>
+					<div class="grid grid-cols-2 gap-4">
+						<div class="space-y-2">
+							<label for="edit-serverId" class="text-sm font-medium text-gray-400">Link to Server</label>
+							<select
+								id="edit-serverId"
+								name="serverId"
+								bind:value={editingCred.serverId}
+								class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
+							>
+								<option value="">None</option>
+								{#each data.servers as srv (srv.id)}
+									<option value={srv.id}>{srv.name}</option>
+								{/each}
+							</select>
+						</div>
+						<div class="space-y-2">
+							<label for="edit-applicationId" class="text-sm font-medium text-gray-400">Link to App</label>
+							<select
+								id="edit-applicationId"
+								name="applicationId"
+								bind:value={editingCred.applicationId}
+								class="w-full bg-[#1a1a1a] border border-[#222] rounded-2xl py-3 px-4 focus:outline-none focus:border-blue-500 transition"
+							>
+								<option value="">None</option>
+								{#each data.applications as app (app.id)}
+									<option value={app.id}>{app.name}</option>
+								{/each}
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="flex gap-4 mt-8">
+					<button 
+						type="button"
+						onclick={closeEditModal}
+						class="flex-1 bg-[#222] text-white font-bold py-3 rounded-2xl hover:bg-[#333] transition"
+					>
+						Cancel
+					</button>
+					<button 
+						type="submit"
+						class="flex-1 bg-white text-black font-bold py-3 rounded-2xl hover:bg-gray-200 transition"
+					>
+						Save Changes
 					</button>
 				</div>
 			</form>

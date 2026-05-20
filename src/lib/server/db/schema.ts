@@ -13,6 +13,8 @@ export const task = sqliteTable('task', {
 	description: text('description'),
 	priority: integer('priority').notNull().default(1), // 0: Low, 1: Medium, 2: High, 3: Critical
 	status: text('status').notNull().default('Pending'), // Pending, In Progress, Blocked, Completed, Cancelled
+	startDate: integer('start_date', { mode: 'timestamp_ms' }),
+	dueDate: integer('due_date', { mode: 'timestamp_ms' }),
 	createdAt: integer('created_at', { mode: 'timestamp_ms' })
 		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 		.notNull(),
