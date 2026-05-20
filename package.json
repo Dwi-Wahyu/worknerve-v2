@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
+		"build": "bun x --bun vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -26,7 +26,6 @@
 		"@tailwindcss/forms": "^0.5.11",
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.2.2",
-		"@types/better-sqlite3": "^7.6.13",
 		"@types/node": "^22",
 		"@vite-pwa/sveltekit": "^1.1.0",
 		"better-auth": "~1.4.21",
@@ -49,7 +48,6 @@
 		"@tiptap/pm": "^3.23.5",
 		"@tiptap/starter-kit": "^3.23.5",
 		"@types/marked": "^6.0.0",
-		"better-sqlite3": "^12.8.0",
 		"lucide-svelte": "^1.0.1",
 		"marked": "^18.0.3"
 	}

@@ -38,5 +38,10 @@ export default defineConfig({
 				suppressTempConsoleMessages: true
 			}
 		})
-	]
+	],
+	build: {
+		rollupOptions: {
+			external: ['bun:sqlite']
+		}
+	}
 });
