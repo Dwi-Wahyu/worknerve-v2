@@ -5,7 +5,7 @@
 
 	let { data, form } = $props();
 	let showCreateModal = $state(false);
-	let showUnlockModal = $state(!data.isUnlocked);
+	let showUnlockModal = $state(false);
 	let editingCred = $state<any>(null);
 	let copiedId = $state('');
 	

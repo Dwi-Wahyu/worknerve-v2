@@ -7,10 +7,11 @@
 	const n = $derived(data.note);
 	
 	let relType = $state('none');
-	let content = $state(data.note.content);
+	let content = $state('');
 
 	$effect(() => {
 		relType = n.serverId ? 'server' : (n.applicationId ? 'app' : 'none');
+		content = n.content;
 	});
 </script>
 
