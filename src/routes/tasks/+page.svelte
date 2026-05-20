@@ -98,7 +98,7 @@
 	}
 </script>
 
-<div class="min-h-screen bg-[#0a0a0a] p-6 text-white md:p-10">
+<div class="min-h-screen bg-background p-6 text-white md:p-10">
 	<header class="mb-10 flex items-center justify-between">
 		<div class="flex items-center gap-4">
 			<a

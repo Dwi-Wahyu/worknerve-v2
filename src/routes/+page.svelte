@@ -244,7 +244,7 @@
 	</div>
 {:else}
 	<div
-		class="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0a] p-6 text-center text-white"
+		class="flex min-h-screen flex-col items-center justify-center bg-background p-6 text-center text-white"
 	>
 		<h1 class="mb-4 text-5xl font-extrabold tracking-tighter">Worknerve</h1>
 		<p class="mb-10 max-w-lg text-xl text-gray-400">
